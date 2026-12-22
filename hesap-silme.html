@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hesabınızı silin | Worklava</title>
+    <meta name="description"
+        content="Worklava hesabınızı uygulamada silin veya uygulamaya erişmeden silme talebi gönderin.">
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.2/font/bootstrap-icons.min.css">
+
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="assets/css/style.css">
+
+    <!-- AOS Animation -->
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+
+    <style>
+        .policy-container {
+            padding-top: 120px;
+            padding-bottom: 80px;
+            max-width: 900px;
+        }
+
+        .policy-content h2 {
+            font-size: 1.25rem;
+            font-weight: 700;
+            margin-top: 2rem;
+            margin-bottom: 1rem;
+            color: var(--primary-color);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .policy-content h2 span {
+            background: var(--primary-gradient);
+            color: white;
+            width: 28px;
+            height: 28px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 6px;
+            font-size: 0.9rem;
+        }
+
+        .policy-content p,
+        .policy-content li {
+            color: #4a5568;
+            line-height: 1.7;
+        }
+
+        .policy-card {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            border: 1px solid rgba(0, 0, 0, 0.05);
+        }
+
+        .breadcrumb-item a {
+            text-decoration: none;
+            color: var(--primary-color);
+        }
+    </style>
+</head>
+
+<body class="bg-light">
+
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg fixed-top navbar-light bg-white shadow-sm">
+        <div class="container">
+            <a class="navbar-brand fw-bold d-flex align-items-center gap-2" href="index.html">
+                <img src="assets/img/logo/worklava-appstorelogo.webp" alt="Worklava Logo" width="40" height="40"
+                    class="rounded-3 shadow-sm">
+                <span><span class="text-primary">Work</span>lava</span>
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto align-items-center">
+                    <li class="nav-item">
+                        <a class="nav-link" href="index.html#ozellikler">Özellikler</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="index.html#nasil-calisir">Nasıl Çalışır?</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="support.html">Destek</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link active" href="privacy-policy.html">KVKK</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="container policy-container">
+        <nav aria-label="breadcrumb" class="mb-4">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="index.html">Ana Sayfa</a></li>
+                <li class="breadcrumb-item active" aria-current="page">Hesap silme</li>
+            </ol>
+        </nav>
+
+        <div class="policy-card shadow-sm">
+            <h1 class="fw-bold mb-4">Worklava hesabınızı silin</h1>
+            <div class="policy-content">
+                <p class="lead">Hesabınızı uygulamadan silebilir veya uygulamaya girmeden e-posta ile silme talebi gönderebilirsiniz.</p>
+                <h2><span>1</span> Uygulamadan silin</h2>
+                <p>Worklava 3.5.2’de <strong>Profil</strong> ekranını açın. <strong>Hesabımı Sil</strong> seçeneğine dokunun ve <strong>Sil</strong> ile onaylayın. İşlem geri alınamaz. Hesabınız kapandığında tüm cihazlarda yeniden giriş engellenir.</p>
+                <h2><span>2</span> Uygulamaya erişiminiz yoksa</h2>
+                <p>Kayıtlı e-posta adresinizden <strong>info@worklava.com.tr</strong> adresine “Worklava hesap silme talebi” konusuyla yazın. Hesabınızı ve ilişkili kişisel verileri silmek istediğinizi belirtin. Parolanızı veya doğrulama kodunuzu paylaşmayın. Hesap sahipliğini doğrulamamız gerekebilir.</p>
+                <a href="mailto:info@worklava.com.tr?subject=Worklava%20hesap%20silme%20talebi" class="btn btn-primary rounded-pill px-4">Silme talebi için e-posta yaz</a>
+                <p class="mt-3">E-posta uygulamanız açılmazsa <a href="support.html">destek formunda</a> “Hesap silme talebi” konusunu seçin.</p>
+                <h2><span>3</span> Hangi bilgiler silinir?</h2>
+                <p>Ad, telefon, e-posta, giriş bilgileri, cihaz bildirim belirteci, kişisel izin ve düzeltme talepleri ile kişisel raporlar silinir. İşletmenin mesai saatleri ve ortak rapor toplamları kişisel hesap bilgileri olmadan korunur. Önceden dışa aktarılmış kopyalar, işvereninizin kendi kayıtları ve yedekler anında silinmeyebilir.</p>
+                <p>Eski sürümlere ait görsel veya konum bilgilerinin kaldırılmasını da aynı adresten talep edebilirsiniz. Ayrıntılar için <a href="privacy-policy.html">gizlilik politikasını</a> inceleyin.</p>
+            </div>
+            <div class="mt-5 p-4 bg-light rounded-4 border-start border-primary border-4">
+                <h5 class="fw-bold"><i class="bi bi-envelope-at me-2 text-primary"></i> İletişim</h5>
+                <p class="mb-0">KVKK ile ilgili her türlü sorunuz için: <a href="mailto:info@worklava.com.tr"
+                        class="text-decoration-none fw-bold">info@worklava.com.tr</a></p>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-dark text-white py-5">
+        <div class="container text-center">
+            <h4 class="fw-bold mb-4 d-flex align-items-center justify-content-center gap-2">
+                <img src="assets/img/logo/worklava-appstorelogo.webp" alt="Worklava Logo" width="40" height="40"
+                    class="rounded-3 shadow-sm">
+                Worklava
+            </h4>
+            <p class="opacity-50 mb-0">© 2025 Worklava - Tüm hakları saklıdır.</p>
+        </div>
+    </footer>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+    <script>
+        AOS.init({ duration: 1000, once: true });
+    </script>
+</body>
+
+</html>
