@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Başvuru | Worklava</title>
+    <link rel="canonical" href="https://worklava.com.tr/basvuru.html">
+    <meta name="description"
+        content="Worklava'yı işyerinizde kullanmak için başvurun. İşletme hesabını biz açar, işletme kodunu size iletiriz.">
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.2/font/bootstrap-icons.min.css">
+
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="assets/css/style.css">
+
+    <!-- AOS Animation -->
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+
+    <style>
+        .basvuru-hero {
+            padding-top: 140px;
+            padding-bottom: 60px;
+            background: radial-gradient(circle at top right, rgba(13, 110, 253, 0.05), transparent);
+        }
+
+        .basvuru-adimlar {
+            max-width: 40rem;
+            margin: 0 auto;
+            padding-left: 1.5rem;
+            text-align: left;
+        }
+
+        .basvuru-adimlar li {
+            margin-bottom: 0.75rem;
+            padding-left: 0.5rem;
+        }
+    </style>
+</head>
+
+<body class="bg-light">
+
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg fixed-top navbar-light bg-white shadow-sm">
+        <div class="container">
+            <a class="navbar-brand fw-bold d-flex align-items-center gap-2" href="index.html">
+                <img src="assets/img/logo/worklava-appstorelogo.webp" alt="Worklava Logo" width="40" height="40"
+                    class="rounded-3 shadow-sm">
+                <span><span class="text-primary">Work</span>lava</span>
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto align-items-center">
+                    <li class="nav-item">
+                        <a class="nav-link" href="index.html#ozellikler">Özellikler</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="index.html#ekranlar">Uygulama</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link active" href="basvuru.html">Başvuru</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="support.html">Destek</a>
+                    </li>
+                    <li class="nav-item ms-lg-3">
+                        <a class="btn btn-primary rounded-pill px-4" href="#basvuru-formu">Başvurun</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Header Section -->
+    <header class="basvuru-hero">
+        <div class="container">
+            <h1 class="display-4 fw-bold mb-3 text-center">Worklava'yı işyerinizde kullanın</h1>
+            <p class="lead text-secondary mb-5 text-center">İşletme hesaplarını biz açıyoruz. Formu doldurun, sizinle iletişime geçelim.</p>
+            <ol class="basvuru-adimlar text-secondary">
+                <li>Formla başvurursunuz, işyerinizi ve ekibinizi konuşuruz.</li>
+                <li>İşletme hesabınızı açar, işletme kodunuzu size iletiriz.</li>
+                <li>Çalışanlarınız uygulamayı indirir ve bu kodla kaydolur.</li>
+            </ol>
+        </div>
+    </header>
+
+    <!-- Application Form Section -->
+    <section id="basvuru-formu" class="section-padding bg-dark text-white">
+        <div class="container">
+            <div class="row justify-content-center">
+                <div class="col-lg-8">
+                    <div class="text-center mb-5" data-aos="fade-up">
+                        <h2 class="fw-bold display-5">Başvuru formu</h2>
+                        <p class="opacity-75">Bilgilerinizi yalnızca başvurunuzu yanıtlamak için kullanırız.</p>
+                    </div>
+                    <div class="bg-white p-5 rounded-5 shadow-lg text-dark" data-aos="zoom-in">
+                        <form action="https://formspree.io/f/xeelldlp" method="POST">
+                            <input type="hidden" name="subject" value="Isletme basvurusu">
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label small fw-bold">AD SOYAD</label>
+                                    <input type="text" name="name"
+                                        class="form-control form-control-lg bg-light border-0 rounded-3"
+                                        placeholder="Adınız ve soyadınız" required>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label small fw-bold">İŞLETME ADI</label>
+                                    <input type="text" name="company"
+                                        class="form-control form-control-lg bg-light border-0 rounded-3"
+                                        placeholder="İşletmeniz" required>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label small fw-bold">E-POSTA</label>
+                                    <input type="email" name="email"
+                                        class="form-control form-control-lg bg-light border-0 rounded-3"
+                                        placeholder="ornek@sirket.com" required>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label small fw-bold">TELEFON</label>
+                                    <input type="tel" name="phone"
+                                        class="form-control form-control-lg bg-light border-0 rounded-3"
+                                        placeholder="0555 --- -- --" required>
+                                </div>
+                                <div class="col-md-12 mb-4">
+                                    <label class="form-label small fw-bold">NOTUNUZ (OPSİYONEL)</label>
+                                    <textarea name="message" class="form-control bg-light border-0 rounded-3" rows="4"
+                                        placeholder="Çalışan sayınız ve işyeri sayınız gibi bilgiler"></textarea>
+                                </div>
+                            </div>
+                            <button type="submit"
+                                class="btn btn-primary btn-lg w-100 rounded-pill fw-bold py-3 shadow">Başvuruyu
+                                Gönder</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-dark text-white py-5">
+        <div class="container">
+            <div class="text-center opacity-50 small">
+                © 2025 Worklava - Tüm hakları saklıdır. <br>
+                <a href="index.html" class="text-white text-decoration-none mx-2">Ana Sayfa</a>
+                <a href="privacy-policy.html" class="text-white text-decoration-none mx-2">KVKK</a>
+                <a href="support.html" class="text-white text-decoration-none mx-2">Destek</a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+    <script>
+        AOS.init({ duration: 1000, once: true });
+    </script>
+</body>
+
+</html>
