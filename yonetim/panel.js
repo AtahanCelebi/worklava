@@ -51,7 +51,10 @@ async function request(path, body) {
     logout();
     throw Error(path === 'login' ? 'GodMode hesabınızı ve şifrenizi kontrol edin.' : 'Oturum sona erdi. Tekrar giriş yapın.');
   }
-  if (res.status === 429) throw Error('İstek sınırına ulaşıldı. Bir dakika sonra tekrar deneyin.');
+  if (res.status === 429) {
+    const seconds = Number(res.headers.get('Retry-After')) || 60;
+    throw Error('İstek sınırına ulaşıldı. ' + Math.ceil(seconds / 60) + ' dakika sonra tekrar deneyin.');
+  }
   if (res.status === 204) return;
   const data = await res.json().catch(() => null);
   if (!res.ok) throw Error(res.status === 503 ? 'Gönderim doğrulanamadı. Bekleyenler listesini kontrol edin.' :
