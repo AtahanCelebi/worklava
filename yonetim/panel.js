@@ -1,4 +1,5 @@
 import { inviteRows, roleTitle } from './rows.js';
+import { dashboard } from './dashboard.js?rev=board1';
 
 const $ = id => document.getElementById(id);
 const base = 'https://worklavaapi-eug5f9cugpepakgv.swedencentral-01.azurewebsites.net/api/invitations/web/';
@@ -80,6 +81,7 @@ function clearOffice() {
 }
 function logout() {
   token = '';
+  board.clear();
   clearTimeout(expiry);
   $('review').close();
   task = null;
@@ -110,6 +112,7 @@ async function request(path, body) {
       signal:AbortSignal.timeout(30000) });
   } catch {
     if (path === 'login') throw Error('Giriş yanıtı alınamadı. Bağlantınızı kontrol edip yeni bir kodla deneyin.');
+    if (body && !['send','cancel'].includes(path)) throw Error('İşlem sonucu alınamadı. Tekrar denemeden önce kaydı kontrol edin.');
     if (!body) throw Error('Liste yüklenemedi. Bağlantınızı kontrol edip tekrar deneyin.');
     throw Error('Sunucu yanıt vermedi. Tekrar göndermeden önce listeyi yenileyin.');
   }
@@ -159,26 +162,19 @@ $('confirm').onclick = () => {
   if (work) run(work);
 };
 
-async function offices(id = '') {
-  const list = await request('offices');
-  if (!token || !Array.isArray(list)) throw Error('İşletme listesi alınamadı.');
-  $('office').replaceChildren(new Option('İşletme seçin', ''),
-    ...list.map(o => new Option(o.name + ' · ' + o.businessCode, o.id)));
-  $('office').value = id;
-  clearOffice();
-  $('workspace').hidden = !id;
-  if (id) await pending();
-}
+const board = dashboard({request,run,element,review,status,clearOffice,pending,loggedIn:()=>!!token});
 async function openPanel() {
   const session = token;
   try {
-    await offices();
+    await board.load();
     if (token !== session) return;
     $('retryOffices').hidden = true;
-    $('panel').querySelector('section').hidden = false;
+    $('board').hidden = false;
+    $('panel').querySelector('.heading').hidden = false;
   } catch (err) {
     if (!token || token !== session) throw err;
-    $('panel').querySelector('section').hidden = true;
+    $('board').hidden = true;
+    $('panel').querySelector('.heading').hidden = true;
     $('retryOffices').hidden = false;
     status('Giriş başarılı. ' + err.message, true);
   }
@@ -201,17 +197,6 @@ $('signin').onsubmit = event => {
     await openPanel();
   });
 };
-$('office').onchange = () => run(async () => {
-  clearOffice();
-  $('newOffice').hidden = true;
-  $('workspace').hidden = !$('office').value;
-  if ($('office').value) await pending();
-});
-$('create').onclick = () => {
-  $('newOffice').hidden = !$('newOffice').hidden;
-  $('workspace').hidden = !$('newOffice').hidden || !$('office').value;
-  if (!$('newOffice').hidden) $('officeName').focus();
-};
 $('newOffice').onsubmit = event => {
   event.preventDefault();
   const office = {name:$('officeName').value.trim(), latitude:Number($('lat').value.replace(',','.')),
@@ -224,7 +209,7 @@ $('newOffice').onsubmit = event => {
     const created = await request('offices',office);
     $('newOffice').hidden = true;
     $('newOffice').reset();
-    await offices(created.id);
+    await board.load(created.id);
     status('İşletme oluşturuldu.');
   });
 };
@@ -242,6 +227,7 @@ async function pending() {
   const list = await request('pending/' + id);
   if (id !== $('office').value) return;
   $('count').textContent = list.length;
+  board.updatePending(id,list.length);
   if (!list.length) $('pending').append(element('p','Bekleyen davet yok.'));
   for (const item of list) {
     const card = element('div', item.email, 'entry');

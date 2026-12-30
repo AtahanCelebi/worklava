@@ -5,11 +5,11 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow,noarchive">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; connect-src https://worklavaapi-eug5f9cugpepakgv.swedencentral-01.azurewebsites.net; style-src 'self'; img-src 'self'; form-action 'none'; base-uri 'none'; worker-src 'self' blob:">
-<title>Personel davetleri · Worklava</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; connect-src https://worklavaapi-eug5f9cugpepakgv.swedencentral-01.azurewebsites.net; style-src 'self'; img-src 'self' data:; form-action 'none'; base-uri 'none'; worker-src 'self' blob:">
+<title>Yönetim paneli · Worklava</title>
 <link rel="icon" href="/assets/img/logo/worklava-appstorelogo.webp">
-<link rel="stylesheet" href="panel.css">
-<script type="module" src="panel.js?rev=ec49336"></script>
+<link rel="stylesheet" href="panel.css?rev=board1">
+<script type="module" src="panel.js?rev=board1"></script>
 </head>
 <body>
 <header><div class="bar"><img width="36" height="36" alt="" src="/assets/img/logo/worklava-appstorelogo.webp"><strong>Worklava</strong><span class="pill">GodMode</span><button id="logout" class="link" hidden>Çıkış yap</button></div></header>
@@ -17,7 +17,7 @@
 <section id="login" class="card">
 <small>YÖNETİM PANELİ</small>
 <h1>Hoş geldin</h1>
-<p>Personel davetlerini yönetmek için GodMode hesabınla giriş yap.</p>
+<p>İşletmeleri ve personeli yönetmek için GodMode hesabınla giriş yap.</p>
 <form id="signin" method="post">
 <label>E-posta<input id="account" type="email" autocomplete="username" required maxlength="254"></label>
 <label>Şifre<input id="password" type="password" autocomplete="current-password" required maxlength="256"></label>
@@ -28,11 +28,25 @@
 </form>
 </section>
 <div id="panel" hidden>
-<small>İŞLETME YÖNETİMİ</small>
-<h1>Personel davetleri</h1>
+<div class="row heading"><div class="grow"><h1>Yönetim paneli</h1><span id="stamp"></span></div>
+<button id="reload">Yenile</button><button id="create">+ İşletme ekle</button><button id="compose" class="primary">Personel davet et</button></div>
 <button id="retryOffices" hidden type="button" class="primary">İşletme listesini tekrar yükle</button>
+<section id="board">
+<div id="metrics"></div>
+<nav aria-label="Yönetim"><button id="companies">İşletmeler</button><button id="people">Personel</button><button id="invitations">Davetler</button><button id="logos">Şirket logoları</button></nav>
+<div id="directory" class="card">
+<div class="row tools"><h2 id="listTitle" class="grow"></h2>
+<input id="search" type="search" aria-label="Ara" maxlength="100">
+<select id="filter" aria-label="Listeyi filtrele"></select></div>
+<div id="records"></div>
+<div class="row foot"><span id="range" class="grow"></span><button id="prev">Önceki</button><button id="next">Sonraki</button></div>
+</div>
+<div id="officeArea" hidden>
 <section class="card">
-<div class="row"><label class="grow">İşletme<select id="office"></select></label><button id="create">+ İşletme ekle</button></div>
+<div id="picker"><label>İşletme<select id="office"></select></label></div>
+<div id="branding" hidden><img id="logoPreview" alt="Şirket logosu" hidden><p id="logoInfo"></p>
+<label>Yeni logo<input id="logoFile" type="file" accept="image/png,image/jpeg,image/webp"></label>
+<div class="row"><button id="logoSave" class="primary" hidden>Logoyu kaydet</button><button id="logoDelete" class="danger" hidden>Logoyu kaldır</button></div></div>
 <form id="newOffice" hidden>
 <h2>Yeni işletme</h2>
 <label>İşletme adı<input id="officeName" maxlength="100" required></label>
@@ -54,6 +68,12 @@
 <section class="card"><div class="row"><h2 class="grow">Bekleyenler <span class="pill" id="count"></span></h2><button class="link" id="refresh">Yenile</button></div>
 <p>Henüz etkinleştirilmemiş hesaplar. Yeniden gönderim önceki bağlantıyı geçersiz kılar.</p>
 <div id="pending"></div></section></div></div>
+<section id="editor" class="card" hidden><h2>Personel düzenle</h2><p id="person"></p>
+<form id="change"><div class="row"><label>İşletme<select id="destination" required></select></label>
+<label>Yetki<select id="permission"><option value="0">Çalışan</option><option value="1">Müdür</option><option value="2">İşletme yöneticisi</option></select></label></div>
+<p>Kaydedildiğinde personelin mevcut oturumları sona erer.</p>
+<div class="row"><button id="dismiss" type="button">Vazgeç</button><button class="primary">Değişikliği incele</button></div></form></section>
+</section></div>
 <div id="status" role="status" aria-live="polite"></div>
 <dialog id="review"><h2 id="title"></h2><p id="company"></p><div id="preview"></div><div class="row"><button id="back">Vazgeç</button><button id="confirm" class="primary">Gönder</button></div></dialog>
 </main></body></html>
