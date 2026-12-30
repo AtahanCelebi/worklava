@@ -3,6 +3,52 @@ import { inviteRows, roleTitle } from './rows.js';
 const $ = id => document.getElementById(id);
 const base = 'https://worklavaapi-eug5f9cugpepakgv.swedencentral-01.azurewebsites.net/api/invitations/web/';
 let token = '', busy = false, expiry, task;
+let widget, challenge = '', recovery = false;
+function proof(value = '') {
+  challenge = value;
+  $('enter').disabled = busy || !challenge;
+}
+function resetProof() {
+  proof();
+  if (widget !== undefined) window.turnstile.reset(widget);
+}
+async function setup() {
+  try {
+    const res = await fetch(base+'security', {credentials:'omit', cache:'no-store', redirect:'error', signal:AbortSignal.timeout(12000)});
+    if (!res.ok) throw Error();
+    const {siteKey} = await res.json();
+    if (!siteKey) throw Error();
+    const script = document.createElement('script');
+    script.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+    await new Promise((resolve,reject) => {
+      script.onload = resolve;
+      script.onerror = reject;
+      document.head.append(script);
+    });
+    $('challenge').replaceChildren();
+    widget = window.turnstile.render('#challenge', {
+      sitekey:siteKey, action:'godmode_login', language:'tr', size:'flexible',
+      callback:value => proof(value),
+      'expired-callback':() => proof(),
+      'error-callback':() => {proof(); status('Tarayıcı doğrulanamadı. Sayfayı yenileyin.',true);}
+    });
+  } catch {
+    $('challenge').textContent = 'Doğrulama yüklenemedi. Bağlantınızı kontrol edip sayfayı yenileyin.';
+  }
+}
+function codeMode(isRecovery) {
+  recovery = isRecovery;
+  const input = $('otp');
+  input.value = '';
+  input.parentElement.firstChild.textContent = recovery ? 'Tek kullanımlık kurtarma kodu' : 'Google Authenticator kodu';
+  input.type = recovery ? 'password' : 'text';
+  input.inputMode = recovery ? 'text' : 'numeric';
+  input.maxLength = recovery ? 20 : 6;
+  input.pattern = recovery ? '[A-Fa-f0-9]{20}' : '[0-9]{6}';
+  input.placeholder = recovery ? '20 karakterli kod' : '6 haneli kod';
+  $('switchCode').textContent = recovery ? 'Google Authenticator kullan' : 'Kurtarma kodu kullan';
+}
+$('switchCode').onclick = () => { codeMode(!recovery); $('otp').focus(); };
 if (window.top !== window.self) {
   document.body.replaceChildren();
   throw Error('Paneli ayrı sekmede açın.');
@@ -28,12 +74,14 @@ function logout() {
   clearOffice();
   $('newOffice').reset();
   $('signin').reset();
+  codeMode(false);
   $('panel').hidden = $('logout').hidden = $('workspace').hidden = $('newOffice').hidden = true;
   $('login').hidden = false;
   status();
 }
 $('logout').onclick = logout;
 window.addEventListener('pagehide', logout);
+setup();
 
 async function request(path, body) {
   if (path !== 'login' && !token) throw Error('Tekrar giriş yapın.');
@@ -45,17 +93,19 @@ async function request(path, body) {
       credentials:'omit', cache:'no-store', redirect:'error', body:JSON.stringify(body),
       signal:AbortSignal.timeout(30000) });
   } catch {
+    if (path === 'login') throw Error('Sunucu yanıt vermedi. Yeni kodla tekrar deneyin.');
     throw Error('Sunucu yanıt vermedi. Tekrar göndermeden önce listeyi yenileyin.');
   }
   if (res.status === 401 || res.status === 403) {
     logout();
-    throw Error(path === 'login' ? 'GodMode hesabınızı ve şifrenizi kontrol edin.' : 'Oturum sona erdi. Tekrar giriş yapın.');
+    throw Error(path === 'login' ? 'Hesabınızı, şifrenizi ve doğrulama kodunuzu kontrol edin.' : 'Oturum sona erdi. Tekrar giriş yapın.');
   }
   if (res.status === 429) {
     const seconds = Number(res.headers.get('Retry-After')) || 60;
     throw Error('İstek sınırına ulaşıldı. ' + Math.ceil(seconds / 60) + ' dakika sonra tekrar deneyin.');
   }
   if (res.status === 204) return;
+  if (path === 'login' && res.status === 503) throw Error('Doğrulama servisine ulaşılamadı. Biraz sonra tekrar deneyin.');
   const data = await res.json().catch(() => null);
   if (!res.ok) throw Error(res.status === 503 ? 'Gönderim doğrulanamadı. Bekleyenler listesini kontrol edin.' :
     data?.message || 'İşlem tamamlanamadı. Bilgileri kontrol edin.');
@@ -71,6 +121,7 @@ async function run(work) {
   finally {
     busy = false;
     document.querySelectorAll('button,input,textarea,select').forEach(el => el.disabled = false);
+    $('enter').disabled = !challenge;
   }
 }
 function review(title, summary, action, work) {
@@ -102,9 +153,12 @@ async function offices(id = '') {
 $('signin').onsubmit = event => {
   event.preventDefault();
   run(async () => {
-    const password = $('password').value;
-    $('password').value = '';
-    const data = await request('login', { email:$('account').value.trim(), password });
+    if (!challenge) throw Error('Tarayıcı doğrulamasını bekleyin.');
+    const password = $('password').value, code = $('otp').value;
+    $('password').value = $('otp').value = '';
+    let data;
+    try { data = await request('login', { email:$('account').value.trim(), password, code, challenge }); }
+    finally { resetProof(); }
     token = data.token;
     expiry = setTimeout(() => {logout(); status('Oturum sona erdi.');}, 15*60*1000);
     try { await offices(); } catch(err) {logout(); throw err;}

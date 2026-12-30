@@ -5,11 +5,11 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow,noarchive">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; connect-src https://worklavaapi-eug5f9cugpepakgv.swedencentral-01.azurewebsites.net; style-src 'self'; img-src 'self'; form-action 'none'; base-uri 'none'; worker-src 'self' blob:">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; connect-src https://worklavaapi-eug5f9cugpepakgv.swedencentral-01.azurewebsites.net; style-src 'self'; img-src 'self'; form-action 'none'; base-uri 'none'; worker-src 'self' blob:">
 <title>Personel davetleri · Worklava</title>
 <link rel="icon" href="/assets/img/logo/worklava-appstorelogo.webp">
 <link rel="stylesheet" href="panel.css">
-<script type="module" src="panel.js"></script>
+<script type="module" src="panel.js?v=web-mfa-1"></script>
 </head>
 <body>
 <header><div class="bar"><img width="36" height="36" alt="" src="/assets/img/logo/worklava-appstorelogo.webp"><strong>Worklava</strong><span class="pill">GodMode</span><button id="logout" class="link" hidden>Çıkış yap</button></div></header>
@@ -21,7 +21,10 @@
 <form id="signin" method="post">
 <label>E-posta<input id="account" type="email" autocomplete="username" required maxlength="254"></label>
 <label>Şifre<input id="password" type="password" autocomplete="current-password" required maxlength="256"></label>
-<button class="primary">Giriş yap</button>
+<label>Google Authenticator kodu<input id="otp" type="text" inputmode="numeric" autocomplete="one-time-code" required pattern="[0-9]{6}" maxlength="6" placeholder="6 haneli kod"></label>
+<button id="switchCode" type="button" class="link">Kurtarma kodu kullan</button>
+<div id="challenge" aria-live="polite">Tarayıcı doğrulanıyor…</div>
+<button class="primary" id="enter" disabled>Giriş yap</button>
 </form>
 </section>
 <div id="panel" hidden>
