@@ -12,17 +12,32 @@ function resetProof() {
   proof();
   if (widget !== undefined) window.turnstile.reset(widget);
 }
+async function readPanel(path, headers = {}) {
+  const session = token;
+  for (let attempt = 0; attempt < 2; attempt++) {
+    if (session !== token) throw Error('Oturum sona erdi.');
+    try {
+      const res = await fetch(base + path, {headers, credentials:'omit', cache:'no-store',
+        redirect:'error', signal:AbortSignal.timeout(12000)});
+      if (![502,503,504].includes(res.status) || attempt) return res;
+    } catch (err) {
+      if (attempt) throw err;
+    }
+    await new Promise(resolve => setTimeout(resolve, 900));
+  }
+}
 async function setup() {
   try {
-    const res = await fetch(base+'security', {credentials:'omit', cache:'no-store', redirect:'error', signal:AbortSignal.timeout(12000)});
+    const res = await readPanel('security');
     if (!res.ok) throw Error();
     const {siteKey} = await res.json();
     if (!siteKey) throw Error();
     const script = document.createElement('script');
     script.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
     await new Promise((resolve,reject) => {
-      script.onload = resolve;
-      script.onerror = reject;
+      const timeout = setTimeout(reject, 15000);
+      script.onload = () => { clearTimeout(timeout); resolve(); };
+      script.onerror = () => { clearTimeout(timeout); reject(); };
       document.head.append(script);
     });
     $('challenge').replaceChildren();
@@ -71,6 +86,7 @@ function logout() {
   $('preview').replaceChildren();
   $('company').textContent = '';
   $('office').replaceChildren();
+  $('retryOffices').hidden = true;
   clearOffice();
   $('newOffice').reset();
   $('signin').reset();
@@ -89,11 +105,12 @@ async function request(path, body) {
   if (body) headers['Content-Type'] = 'application/json';
   let res;
   try {
-    res = await fetch(base + path, { headers, method:body ? 'POST' : 'GET',
+    res = !body ? await readPanel(path, headers) : await fetch(base + path, { headers, method:'POST',
       credentials:'omit', cache:'no-store', redirect:'error', body:JSON.stringify(body),
       signal:AbortSignal.timeout(30000) });
   } catch {
-    if (path === 'login') throw Error('Sunucu yanıt vermedi. Yeni kodla tekrar deneyin.');
+    if (path === 'login') throw Error('Giriş yanıtı alınamadı. Bağlantınızı kontrol edip yeni bir kodla deneyin.');
+    if (!body) throw Error('Liste yüklenemedi. Bağlantınızı kontrol edip tekrar deneyin.');
     throw Error('Sunucu yanıt vermedi. Tekrar göndermeden önce listeyi yenileyin.');
   }
   if (res.status === 401 || res.status === 403) {
@@ -105,7 +122,8 @@ async function request(path, body) {
     throw Error('İstek sınırına ulaşıldı. ' + Math.ceil(seconds / 60) + ' dakika sonra tekrar deneyin.');
   }
   if (res.status === 204) return;
-  if (path === 'login' && res.status === 503) throw Error('Doğrulama servisine ulaşılamadı. Biraz sonra tekrar deneyin.');
+  if (path === 'login' && res.status >= 500) throw Error('Doğrulama servisine ulaşılamadı. Biraz sonra yeni kodla deneyin.');
+  if (!body && res.status >= 500) throw Error('Liste yüklenemedi. Biraz sonra tekrar deneyin.');
   const data = await res.json().catch(() => null);
   if (!res.ok) throw Error(res.status === 503 ? 'Gönderim doğrulanamadı. Bekleyenler listesini kontrol edin.' :
     data?.message || 'İşlem tamamlanamadı. Bilgileri kontrol edin.');
@@ -143,6 +161,7 @@ $('confirm').onclick = () => {
 
 async function offices(id = '') {
   const list = await request('offices');
+  if (!token || !Array.isArray(list)) throw Error('İşletme listesi alınamadı.');
   $('office').replaceChildren(new Option('İşletme seçin', ''),
     ...list.map(o => new Option(o.name + ' · ' + o.businessCode, o.id)));
   $('office').value = id;
@@ -150,6 +169,23 @@ async function offices(id = '') {
   $('workspace').hidden = !id;
   if (id) await pending();
 }
+async function openPanel() {
+  const session = token;
+  try {
+    await offices();
+    if (token !== session) return;
+    $('retryOffices').hidden = true;
+    $('panel').querySelector('section').hidden = false;
+  } catch (err) {
+    if (!token || token !== session) throw err;
+    $('panel').querySelector('section').hidden = true;
+    $('retryOffices').hidden = false;
+    status('Giriş başarılı. ' + err.message, true);
+  }
+  $('login').hidden = true;
+  $('panel').hidden = $('logout').hidden = false;
+}
+$('retryOffices').onclick = () => run(openPanel);
 $('signin').onsubmit = event => {
   event.preventDefault();
   run(async () => {
@@ -159,11 +195,10 @@ $('signin').onsubmit = event => {
     let data;
     try { data = await request('login', { email:$('account').value.trim(), password, code, challenge }); }
     finally { resetProof(); }
+    if (!data?.token) throw Error('Giriş doğrulanamadı. Yeni kodla tekrar deneyin.');
     token = data.token;
     expiry = setTimeout(() => {logout(); status('Oturum sona erdi.');}, 15*60*1000);
-    try { await offices(); } catch(err) {logout(); throw err;}
-    $('login').hidden = true;
-    $('panel').hidden = $('logout').hidden = false;
+    await openPanel();
   });
 };
 $('office').onchange = () => run(async () => {
